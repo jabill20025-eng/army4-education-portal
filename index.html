@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ส่วนงานการศึกษา กองทัพภาคที่ 4 — ศูนย์บริการข้อมูลการศึกษาและพัฒนาบุคลากร</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    :root {
+      --primary: #1B3623;
+      --accent: #C5A059;
+      --font-scale: 1;
+    }
+    body {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-size: calc(16px * var(--font-scale));
+      background-color: #F4F6F4;
+      color: #1A201C;
+    }
+    .font-sarabun {
+      font-family: 'Sarabun', sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    const STORAGE_KEY = 'army4_education_portal_html_v1';
+    const ADMIN_PASSCODE = '4007040070';
+
+    const DEFAULT_STATE = {
+      branding: {
+        siteName: 'ส่วนงานการศึกษา กองทัพภาคที่ 4',
+        subTitle: '4TH ARMY AREA EDUCATION DIVISION',
+        heroTitle: 'ส่วนงานการศึกษา กองทัพภาคที่ 4',
+        heroQuote: '“ศึกษาเพื่อพัฒนา ร่วมสร้างกองทัพสมัยใหม่”',
+        heroDesc: 'ศูนย์กลางบริการด้านการศึกษา การรับรองคุณวุฒิ การทดสอบประเมินความรู้ การจัดการความรู้ (KM) การติดตามเอกสารราชการ และแบบสำรวจสำหรับกำลังพลและผู้สนใจ',
+        heroImage: 'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1600&q=80',
+        primaryColor: '#1B3623',
+        accentColor: '#C5A059',
+        fontScale: 1,
+        contactPhone: '075-343-xxx ต่อ การศึกษา ทภ.4',
+        contactLine: '@edu.army4',
+        contactEmail: 'edu.army4@rta.mi.th',
+        contactLocation: 'ค่ายวชิราวุธ อำเภอเมือง จังหวัดนครศรีธรรมราช'
+      },
+      pillars: [
+        {
+          id: 'p1',
+          title: 'การรับรองคุณวุฒิการศึกษา',
+          badge: 'หลักสูตร & คุณวุฒิ',
+          icon: '🎓',
+          image: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=900&q=80',
+          summary: 'ตรวจสอบ ปรับวุฒิ และขอรับรองคุณวุฒิการศึกษาตามระเบียบ ทบ. พร้อมคู่มือเตรียมเอกสารครบถ้วน',
+          linkUrl: 'https://sites.google.com/view/studyarmy4',
+          linkLabel: 'เปิดดูข้อมูลการรับรองคุณวุฒิ',
+          submissionTopicId: 'topic-cadet'
+        },
+        {
+          id: 'p2',
+          title: 'การทดสอบประเมินความรู้',
+          badge: 'สอบ & ประเมินผล',
+          icon: '📝',
+          image: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=900&q=80',
+          summary: 'กำหนดการทดสอบมาตรฐานความรู้เหล่า การสอบเลื่อนฐานะ และเกณฑ์การประเมินสมรรถนะกำลังพล',
+          linkUrl: 'https://sites.google.com/view/studyarmy4',
+          linkLabel: 'ดูรายละเอียดการทดสอบ',
+          submissionTopicId: 'topic-doc-track'
+        },
+        {
+          id: 'p3',
+          title: 'การจัดการความรู้ ทภ.4 (KM)',
+          badge: 'KM & CQI',
+          icon: '💡',
+          image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=900&q=80',
+          summary: 'รวบรวมองค์ความรู้ แนวปฏิบัติที่ดี (Best Practice) โครงการพัฒนาคุณภาพ (CQI) และคู่มือปฏิบัติงาน',
+          linkUrl: 'https://sites.google.com/view/studyarmy4',
+          linkLabel: 'เข้าสู่คลัง KM ทภ.4',
+          submissionTopicId: 'topic-km'
+        },
+        {
+          id: 'p4',
+          title: 'หลักสูตรตามแนวทางการรับราชการ',
+          badge: 'เส้นทางอาชีพ',
+          icon: '🎖️',
+          image: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=900&q=80',
+          summary: 'ผังเส้นทางความก้าวหน้า โรงเรียนนายร้อย โรงเรียนนายสิบ และหลักสูตรเฉพาะเหล่าตามสายงาน',
+          linkUrl: 'https://sites.google.com/view/studyarmy4',
+          linkLabel: 'สำรวจหลักสูตรราชการ',
+          submissionTopicId: 'topic-cadet'
+        },
+        {
+          id: 'p5',
+          title: 'คลังความรู้ & คลังข้อสอบ',
+          badge: 'E-Learning & Bank',
+          icon: '📚',
+          image: 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=900&q=80',
+          summary: 'แหล่งเรียนรู้ดิจิทัล เอกสารประกอบการเรียน และชุดแบบฝึกหัดเตรียมสอบสำหรับกำลังพลทุกระดับ',
+          linkUrl: 'https://sites.google.com/view/studyarmy4',
+          linkLabel: 'เข้าคลังความรู้และข้อสอบ',
+          submissionTopicId: 'topic-doc-track'
+        },
+        {
+          id: 'p6',
+          title: 'ดาวน์โหลดเอกสาร & แบบฟอร์ม',
+          badge: 'แบบฟอร์มราชการ',
+          icon: '📥',
+          image: 'https://images.unsplash.com/photo-1586281380349-632531db7ed4?auto=format&fit=crop&w=900&q=80',
+          summary: 'ดาวน์โหลดแบบฟอร์มคำร้อง บัญชีรายชื่อ และเอกสารประกอบการส่งข้อมูลเข้าส่วนงานการศึกษา ทภ.4',
+          linkUrl: 'https://sites.google.com/view/studyarmy4',
+          linkLabel: 'ดูแบบฟอร์มทั้งหมด',
+          submissionTopicId: 'topic-doc-track'
+        }
+      ],
+      submissionTopics: [
+        {
+          id: 'topic-cadet',
+          name: 'ส่งรายชื่อผู้ประสงค์เข้าเรียนชั้นนายร้อย',
+          description: 'กรอก ยศ ชื่อ สกุล เบอร์โทร และแนบไฟล์รายชื่อ/เอกสารประกอบผู้ประสงค์เข้าศึกษาต่อชั้นนายร้อย',
+          destFolderName: 'โฟลเดอร์ปลายทาง: 01_รายชื่อผู้ประสงค์เข้าเรียนชั้นนายร้อย_ทภ.4',
+          destFolderUrl: 'https://drive.google.com/drive/folders/1ExampleCadetListArmy4',
+          active: true
+        },
+        {
+          id: 'topic-doc-track',
+          name: 'ติดตามเอกสาร / ส่งไฟล์ที่เกี่ยวข้อง',
+          description: 'กรอก ยศ ชื่อ สกุล เบอร์โทร เพื่อติดตามสถานะเอกสารหรืออัปโหลดไฟล์ที่เกี่ยวข้องเข้าระบบ',
+          destFolderName: 'โฟลเดอร์ปลายทาง: 02_ติดตามเอกสารและไฟล์แนบ_ทภ.4',
+          destFolderUrl: 'https://drive.google.com/drive/folders/1ExampleDocTrackingArmy4',
+          active: true
+        },
+        {
+          id: 'topic-km',
+          name: 'ส่งผลงาน KM / เอกสารวิชาการ',
+          description: 'ส่งไฟล์องค์ความรู้ คู่มือปฏิบัติงาน หรือรายงานการประเมินผลของหน่วย',
+          destFolderName: 'โฟลเดอร์ปลายทาง: 03_ผลงานKMและเอกสารวิชาการ_ทภ.4',
+          destFolderUrl: 'https://drive.google.com/drive/folders/1ExampleKMArmy4',
+          active: true
+        }
+      ],
+      surveys: [
+        {
+          id: 'srv-1',
+          title: 'แบบสำรวจความต้องการศึกษาต่อและพัฒนาความรู้กำลังพล ทภ.4',
+          type: 'Google Form',
+          url: 'https://docs.google.com/forms/',
+          description: 'สำรวจความสนใจหลักสูตร การสอบเลื่อนฐานะ และหัวข้ออบรมที่หน่วยต้องการ',
+          deadline: 'เปิดรับข้อมูลต่อเนื่อง',
+          active: true
+        },
+        {
+          id: 'srv-2',
+          title: 'บัญชีรายชื่อและตารางติดตามผลการส่งเอกสารหน่วย (Google Sheet)',
+          type: 'Google Sheet',
+          url: 'https://docs.google.com/spreadsheets/',
+          description: 'ตรวจสอบลิงก์ชีตสรุปข้อมูลการส่งรายชื่อและสถานะการประสานงานของหน่วย',
+          deadline: 'อัปเดตทุกวันทำการ',
+          active: true
+        },
+        {
+          id: 'srv-3',
+          title: 'แบบประเมินความพึงพอใจการให้บริการส่วนงานการศึกษา ทภ.4',
+          type: 'Google Form',
+          url: 'https://docs.google.com/forms/',
+          description: 'ร่วมเสนอแนะข้อคิดเห็นเพื่อยกระดับคุณภาพการให้บริการด้านการศึกษา',
+          deadline: 'ประจำปีงบประมาณ',
+          active: true
+        }
+      ],
+      submissions: [
+        {
+          id: 'RTA4-2569-1001',
+          topicId: 'topic-cadet',
+          topicName: 'ส่งรายชื่อผู้ประสงค์เข้าเรียนชั้นนายร้อย',
+          rank: 'ร.ต.',
+          firstName: 'สมชาย',
+          lastName: 'ใจกล้า',
+          unit: 'มทบ.41',
+          phone: '081-234-5678',
+          note: 'ส่งรายชื่อกำลังพลในหน่วยที่ประสงค์สมัครเข้าศึกษาต่อชั้นนายร้อย',
+          fileName: 'รายชื่อผู้ประสงค์เข้าเรียนนายร้อย_มทบ41.pdf',
+          destFolderName: 'โฟลเดอร์ปลายทาง: 01_รายชื่อผู้ประสงค์เข้าเรียนชั้นนายร้อย_ทภ.4',
+          destFolderUrl: 'https://drive.google.com/drive/folders/1ExampleCadetListArmy4',
+          status: 'กำลังตรวจสอบ',
+          adminNote: 'ได้รับไฟล์เรียบร้อย อยู่ระหว่างตรวจสอบความครบถ้วนของรายชื่อ',
+          createdAt: '15 ธ.ค. 2569 08:30 น.'
+        },
+        {
+          id: 'RTA4-2569-1002',
+          topicId: 'topic-doc-track',
+          topicName: 'ติดตามเอกสาร / ส่งไฟล์ที่เกี่ยวข้อง',
+          rank: 'จ.ส.อ.',
+          firstName: 'วิชัย',
+          lastName: 'รักชาติ',
+          unit: 'พล.ร.5',
+          phone: '089-876-5432',
+          note: 'ส่งสำเนาหลักฐานประกอบการรับรองคุณวุฒิเพิ่มเติม',
+          fileName: 'เอกสารรับรองคุณวุฒิ_พลร5.pdf',
+          destFolderName: 'โฟลเดอร์ปลายทาง: 02_ติดตามเอกสารและไฟล์แนบ_ทภ.4',
+          destFolderUrl: 'https://drive.google.com/drive/folders/1ExampleDocTrackingArmy4',
+          status: 'อนุมัติ / ครบถ้วน',
+          adminNote: 'ตรวจสอบเอกสารครบถ้วนและบันทึกเข้าระบบเรียบร้อยแล้ว',
+          createdAt: '14 ธ.ค. 2569 14:15 น.'
+        }
+      ],
+      chats: [
+        {
+          id: 'c-1',
+          sender: 'user',
+          author: 'กำลังพลผู้ใช้งาน',
+          text: 'สอบถามขั้นตอนการส่งรายชื่อผู้ประสงค์เข้าเรียนชั้นนายร้อยครับ',
+          time: '08:40 น.'
+        },
+        {
+          id: 'c-2',
+          sender: 'admin',
+          author: 'แอดมินการศึกษา ทภ.4',
+          text: 'สวัสดีครับ สามารถเลือกหัวข้อ "ส่งรายชื่อผู้ประสงค์เข้าเรียนชั้นนายร้อย" กรอก ยศ ชื่อ สกุล เบอร์โทร และแนบไฟล์ได้เลยครับ ระบบจะออกรหัสติดตามงานให้ทันที',
+          time: '08:41 น.'
+        }
+      ]
+    };
+
+    function loadInitialState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return DEFAULT_STATE;
+        const parsed = JSON.parse(raw);
+        return {
+          ...DEFAULT_STATE,
+          ...parsed,
+          branding: { ...DEFAULT_STATE.branding, ...(parsed.branding || {}) }
+        };
+      } catch (e) {
+        return DEFAULT_STATE;
+      }
+    }
+
+    function App() {
+      const [state, setState] = useState(loadInitialState);
+      const [activeTab, setActiveTab] = useState('home'); // home | pillars | submit | track | surveys
+      const [selectedTopicId, setSelectedTopicId] = useState(DEFAULT_STATE.submissionTopics[0].id);
+
+      // Submission form states
+      const [rank, setRank] = useState('');
+      const [firstName, setFirstName] = useState('');
+      const [lastName, setLastName] = useState('');
+      const [unit, setUnit] = useState('');
+      const [phone, setPhone] = useState('');
+      const [note, setNote] = useState('');
+      const [fileName, setFileName] = useState('');
+      const [lastReceipt, setLastReceipt] = useState(null);
+      const [formError, setFormError] = useState('');
+
+      // Tracking states
+      const [trackQuery, setTrackQuery] = useState('');
+      const [selectedTrackItem, setSelectedTrackItem] = useState(null);
+
+      // Chat widget states
+      const [chatOpen, setChatOpen] = useState(false);
+      const [chatInput, setChatInput] = useState('');
+      const [chatSenderName, setChatSenderName] = useState('');
+
+      // Admin states
+      const [isAdmin, setIsAdmin] = useState(false);
+      const [loginModalOpen, setLoginModalOpen] = useState(false);
+      const [passcodeInput, setPasscodeInput] = useState('');
+      const [loginError, setLoginError] = useState('');
+      const [adminTab, setAdminTab] = useState('submissions'); // submissions | design | folders | surveys | chats
+      const [adminReplyText, setAdminReplyText] = useState('');
+      const [toastMessage, setToastMessage] = useState('');
+
+      // New survey form state in Admin
+      const [newSurveyTitle, setNewSurveyTitle] = useState('');
+      const [newSurveyType, setNewSurveyType] = useState('Google Form');
+      const [newSurveyUrl, setNewSurveyUrl] = useState('');
+      const [newSurveyDesc, setNewSurveyDesc] = useState('');
+      const [newSurveyDeadline, setNewSurveyDeadline] = useState('เปิดรับข้อมูลต่อเนื่อง');
+
+      useEffect(() => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }, [state]);
+
+      useEffect(() => {
+        document.documentElement.style.setProperty('--primary', state.branding.primaryColor || '#1B3623');
+        document.documentElement.style.setProperty('--accent', state.branding.accentColor || '#C5A059');
+        document.documentElement.style.setProperty('--font-scale', String(state.branding.fontScale || 1));
+      }, [state.branding.primaryColor, state.branding.accentColor, state.branding.fontScale]);
+
+      const notify = (msg) => {
+        setToastMessage(msg);
+        setTimeout(() => setToastMessage(''), 3200);
+      };
+
+      const activeTopics = useMemo(
+        () => state.submissionTopics.filter((t) => t.active !== false),
+        [state.submissionTopics]
+      );
+
+      const currentTopic = useMemo(
+        () => activeTopics.find((t) => t.id === selectedTopicId) || activeTopics[0] || state.submissionTopics[0],
+        [activeTopics, selectedTopicId, state.submissionTopics]
+      );
+
+      const handleFileChange = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f) {
+          setFileName(f.name);
+        }
+      };
+
+      const handleSubmitDoc = (e) => {
+        e.preventDefault();
+        setFormError('');
+        if (!rank.trim() || !firstName.trim() || !lastName.trim() || !phone.trim()) {
+          setFormError('กรุณากรอกข้อมูลให้ครบถ้วน: ยศ ชื่อ นามสกุล และเบอร์โทรศัพท์');
+          return;
+        }
+        const topic = currentTopic || state.submissionTopics[0];
+        const randomNum = Math.floor(1000 + Math.random() * 9000);
+        const trackingCode = `RTA4-2569-${randomNum}`;
+        const nowStr = new Date().toLocaleString('th-TH', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        }) + ' น.';
+
+        const entry = {
+          id: trackingCode,
+          topicId: topic.id,
+          topicName: topic.name,
+          rank: rank.trim(),
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          unit: unit.trim() || '-',
+          phone: phone.trim(),
+          note: note.trim(),
+          fileName: fileName || 'ไม่ได้แนบไฟล์',
+          destFolderName: topic.destFolderName,
+          destFolderUrl: topic.destFolderUrl,
+          status: 'รับเรื่องแล้ว',
+          adminNote: 'ระบบบันทึกข้อมูลเรียบร้อย รอเจ้าหน้าที่ส่วนงานการศึกษาตรวจสอบ',
+          createdAt: nowStr
+        };
+
+        setState((prev) => ({
+          ...prev,
+          submissions: [entry, ...prev.submissions]
+        }));
+        setLastReceipt(entry);
+        setSelectedTrackItem(entry);
+        setRank('');
+        setFirstName('');
+        setLastName('');
+        setUnit('');
+        setPhone('');
+        setNote('');
+        setFileName('');
+        notify(`ส่งข้อมูลสำเร็จ รหัสติดตาม: ${trackingCode}`);
+      };
+
+      const filteredSubmissions = useMemo(() => {
+        const q = trackQuery.trim().toLowerCase();
+        if (!q) return state.submissions;
+        return state.submissions.filter((item) => {
+          const fullName = `${item.rank} ${item.firstName} ${item.lastName}`.toLowerCase();
+          return (
+            item.id.toLowerCase().includes(q) ||
+            fullName.includes(q) ||
+            item.phone.toLowerCase().includes(q) ||
+            item.unit.toLowerCase().includes(q) ||
+            item.topicName.toLowerCase().includes(q)
+          );
+        });
+      }, [state.submissions, trackQuery]);
+
+      const handleSendChat = (e) => {
+        e.preventDefault();
+        if (!chatInput.trim()) return;
+        const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.';
+        const authorLabel = chatSenderName.trim() || 'กำลังพลผู้ใช้งาน';
+        const userMsg = {
+          id: 'msg-' + Date.now(),
+          sender: 'user',
+          author: authorLabel,
+          text: chatInput.trim(),
+          time: nowTime
+        };
+
+        const lower = chatInput.toLowerCase();
+        let autoReplyText = 'ขอบคุณครับ ข้อความของท่านถูกส่งถึงเจ้าหน้าที่ส่วนงานการศึกษา ทภ.4 เรียบร้อยแล้ว สามารถกรอกรหัสติดตามงานหรือชื่อ-เบอร์โทรในหน้า "ติดตามเอกสาร" เพื่อเช็กสถานะได้ทันทีครับ';
+        if (lower.includes('นายร้อย') || lower.includes('สมัคร')) {
+          autoReplyText = 'สำหรับการส่งรายชื่อผู้ประสงค์เข้าเรียนชั้นนายร้อย สามารถไปที่เมนู "ส่งข้อมูล / อัปโหลด" เลือกหัวข้อ "ส่งรายชื่อผู้ประสงค์เข้าเรียนชั้นนายร้อย" กรอก ยศ ชื่อ สกุล เบอร์โทร และแนบไฟล์ได้เลยครับ';
+        } else if (lower.includes('รหัส') || lower.includes('ติดตาม') || lower.includes('สถานะ')) {
+          autoReplyText = 'สามารถตรวจสอบสถานะเอกสารได้ที่เมนู "ติดตามเอกสาร" โดยค้นหาด้วย รหัสติดตาม (RTA4-2569-xxxx), ชื่อ-นามสกุล หรือเบอร์โทรศัพท์ครับ';
+        } else if (lower.includes('แบบสำรวจ') || lower.includes('form') || lower.includes('sheet')) {
+          autoReplyText = 'ลิงก์ Google Form และ Google Sheet สำหรับทำแบบสำรวจและตรวจสอบข้อมูล อยู่ในเมนู "แบบสำรวจ (Form/Sheet)" ด้านบนครับ';
+        }
+
+        const botMsg = {
+          id: 'msg-' + (Date.now() + 1),
+          sender: 'admin',
+          author: 'ระบบตอบกลับอัตโนมัติ การศึกษา ทภ.4',
+          text: autoReplyText,
+          time: nowTime
+        };
+
+        setState((prev) => ({
+          ...prev,
+          chats: [...prev.chats, userMsg, botMsg]
+        }));
+        setChatInput('');
+      };
+
+      const handleAdminLogin = (e) => {
+        e.preventDefault();
+        if (passcodeInput.trim() === ADMIN_PASSCODE) {
+          setIsAdmin(true);
+          setLoginModalOpen(false);
+          setPasscodeInput('');
+          setLoginError('');
+          notify('เข้าสู่ระบบโหมดผู้ดูแลระบบ (แอดมิน) สำเร็จ');
+        } else {
+          setLoginError('รหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบรหัสแอดมิน');
+        }
+      };
+
+      const updateSubmissionStatus = (id, newStatus, newNote) => {
+        setState((prev) => ({
+          ...prev,
+          submissions: prev.submissions.map((item) =>
+            item.id === id
+              ? { ...item, status: newStatus, adminNote: newNote !== undefined ? newNote : item.adminNote }
+              : item
+          )
+        }));
+        notify(`อัปเดตสถานะ ${id} เป็น "${newStatus}"`);
+      };
+
+      const updateTopicFolder = (topicId, field, value) => {
+        setState((prev) => ({
+          ...prev,
+          submissionTopics: prev.submissionTopics.map((t) =>
+            t.id === topicId ? { ...t, [field]: value } : t
+          )
+        }));
+      };
+
+      const addNewTopic = () => {
+        const id = 'topic-' + Date.now();
+        setState((prev) => ({
+          ...prev,
+          submissionTopics: [
+            ...prev.submissionTopics,
+            {
+              id,
+              name: 'หัวข้อรับส่งข้อมูลใหม่',
+              description: 'กรอก ยศ ชื่อ สกุล เบอร์โทร และแนบไฟล์ที่เกี่ยวข้อง',
+              destFolderName: 'โฟลเดอร์ปลายทาง: โฟลเดอร์ใหม่_ทภ.4',
+              destFolderUrl: 'https://drive.google.com/drive/folders/',
+              active: true
+            }
+          ]
+        }));
+        notify('เพิ่มหัวข้อรับส่งข้อมูลและโฟลเดอร์ปลายทางใหม่แล้ว');
+      };
+
+      const updatePillar = (pillarId, field, value) => {
+        setState((prev) => ({
+          ...prev,
+          pillars: prev.pillars.map((p) => (p.id === pillarId ? { ...p, [field]: value } : p))
+        }));
+      };
+
+      const handleAddSurvey = (e) => {
+        e.preventDefault();
+        if (!newSurveyTitle.trim() || !newSurveyUrl.trim()) return;
+        const item = {
+          id: 'srv-' + Date.now(),
+          title: newSurveyTitle.trim(),
+          type: newSurveyType,
+          url: newSurveyUrl.trim(),
+          description: newSurveyDesc.trim() || 'ลิงก์แบบสำรวจ / เอกสารสำหรับกำลังพล',
+          deadline: newSurveyDeadline.trim() || 'เปิดรับข้อมูลต่อเนื่อง',
+          active: true
+        };
+        setState((prev) => ({
+          ...prev,
+          surveys: [item, ...prev.surveys]
+        }));
+        setNewSurveyTitle('');
+        setNewSurveyUrl('');
+        setNewSurveyDesc('');
+        notify('เพิ่มลิงก์แบบสำรวจเรียบร้อยแล้ว');
+      };
+
+      const deleteSurvey = (id) => {
+        setState((prev) => ({
+          ...prev,
+          surveys: prev.surveys.filter((s) => s.id !== id)
+        }));
+        notify('ลบลิงก์แบบสำรวจแล้ว');
+      };
+
+      const handleAdminSendReply = (e) => {
+        e.preventDefault();
+        if (!adminReplyText.trim()) return;
+        const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.';
+        setState((prev) => ({
+          ...prev,
+          chats: [
+            ...prev.chats,
+            {
+              id: 'adm-msg-' + Date.now(),
+              sender: 'admin',
+              author: 'แอดมินการศึกษา ทภ.4',
+              text: adminReplyText.trim(),
+              time: nowTime
+            }
+          ]
+        }));
+        setAdminReplyText('');
+        notify('ส่งข้อความตอบกลับในห้องแชทแล้ว');
+      };
+
+      const resetAllDefaults = () => {
+        localStorage.removeItem(STORAGE_KEY);
+        setState(DEFAULT_STATE);
+        notify('คืนค่าเริ่มต้นทั้งหมดเรียบร้อยแล้ว');
+      };
+
+      const primaryStyle = { backgroundColor: state.branding.primaryColor || '#1B3623' };
+      const accentTextStyle = { color: state.branding.accentColor || '#C5A059' };
+      const accentBgStyle = { backgroundColor: state.branding.accentColor || '#C5A059' };
+
+      return (
+        <div className="min-h-screen flex flex-col">
+          {/* Toast Notification */}
+          {toastMessage && (
+            <div className="fixed top-20 right-5 z-50 bg-emerald-950 text-amber-200 border border-amber-400/50 px-4 py-3 rounded-xl shadow-2xl text-sm font-medium flex items-center gap-2">
+              <span>✅</span>
+              <span>{toastMessage}</span>
+            </div>
+          )}
+
+          {/* Top Navigation Bar */}
+          <header style={primaryStyle} className="sticky top-0 z-40 text-white shadow-lg border-b border-amber-400/30">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+              <button
+                onClick={() => setActiveTab('home')}
+                className="flex items-center gap-3 text-left group"
+              >
+                <div className="w-11 h-11 rounded-xl bg-white/10 border border-amber-400/50 flex items-center justify-center text-2xl shadow-inner">
+                  🎖️
+                </div>
+                <div>
+                  <div className="font-bold text-base sm:text-lg leading-tight tracking-wide group-hover:text-amber-300 transition">
+                    {state.branding.siteName}
+                  </div>
+                  <div style={accentTextStyle} className="text-[11px] font-semibold tracking-widest uppercase">
+                    {state.branding.subTitle}
+                  </div>
+                </div>
+              </button>
+
+              <nav className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
+                {[
+                  { id: 'home', label: 'หน้าแรก' },
+                  { id: 'pillars', label: 'หัวข้อหลัก 6 ด้าน' },
+                  { id: 'submit', label: 'ส่งข้อมูล / อัปโหลด' },
+                  { id: 'track', label: 'ติดตามเอกสาร' },
+                  { id: 'surveys', label: 'แบบสำรวจ (Form/Sheet)' }
+                ].map((nav) => (
+                  <button
+                    key={nav.id}
+                    onClick={() => setActiveTab(nav.id)}
+                    className={`px-3 py-2 rounded-lg font-medium transition ${
+                      activeTab === nav.id
+                        ? 'bg-amber-400 text-slate-950 font-semibold shadow'
+                        : 'text-white/90 hover:bg-white/10'
+                    }`}
+                  >
+                    {nav.label}
+                  </button>
+                ))}
+
+                {isAdmin ? (
+                  <button
+                    onClick={() => setActiveTab('admin')}
+                    className={`px-3 py-2 rounded-lg font-semibold border transition ${
+                      activeTab === 'admin'
+                        ? 'bg-amber-300 text-slate-950 border-amber-200'
+                        : 'bg-amber-500/20 text-amber-200 border-amber-400/50 hover:bg-amber-500/30'
+                    }`}
+                  >
+                    ⚙️ แดชบอร์ดแอดมิน
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => setLoginModalOpen(true)}
+                    className="px-3 py-2 rounded-lg font-medium border border-amber-400/40 text-amber-200 hover:bg-white/10 transition"
+                  >
+                    🔐 แอดมิน
+                  </button>
+                )}
+              </nav>
+            </div>
+          </header>
+
+          {/* Main Content */}
+          <main className="flex-1">
+            {/* HOME TAB */}
+            {activeTab === 'home' && (
+              <div>
+                {/* Hero Banner */}
+                <section className="relative overflow-hidden bg-slate-950 text-white">
+                  <img
+                    src={state.branding.heroImage}
+                    alt="แบนเนอร์ส่วนงานการศึกษา กองทัพภาคที่ 4"
+                    className="w-full h-[360px] sm:h-[440px] object-cover opacity-40"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/65 to-transparent" />
+                  <div className="absolute inset-0 max-w-7xl mx-auto px-4 sm:px-6 flex flex-col justify-center">
+                    <div className="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs sm:text-sm font-medium mb-3">
+                      <span>🏛️</span>
+                      <span>ระบบบริการการศึกษาและติดตามงานกำลังพลยุคดิจิทัล</span>
+                    </div>
+                    <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-white drop-shadow">
+                      {state.branding.heroTitle}
+                    </h1>
+                    <p style={accentTextStyle} className="text-lg sm:text-2xl font-semibold mt-2">
+                      {state.branding.heroQuote}
+                    </p>
+                    <p className="text-slate-200 text-sm sm:text-base max-w-3xl mt-3 font-sarabun leading-relaxed">
+                      {state.branding.heroDesc}
+                    </p>
+
+                    <div className="flex flex-wrap gap-3 mt-6">
+                      <button
+                        onClick={() => {
+                          setSelectedTopicId('topic-cadet');
+                          setActiveTab('submit');
+                        }}
+                        style={accentBgStyle}
+                        className="px-5 py-3 rounded-xl text-slate-950 font-bold text-sm sm:text-base shadow-lg hover:brightness-105 transition flex items-center gap-2"
+                      >
+                        <span>📤</span>
+                        <span>ส่งรายชื่อ / อัปโหลดเอกสาร</span>
+                      </button>
+                      <button
+                        onClick={() => setActiveTab('track')}
+                        className="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm sm:text-base backdrop-blur transition flex items-center gap-2"
+                      >
+                        <span>🔍</span>
+                        <span>ติดตามสถานะเอกสาร</span>
+                      </button>
+                      <button
+                        onClick={() => setActiveTab('surveys')}
+                        className="px-5 py-3 rounded-xl bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-400/30 text-emerald-100 font-semibold text-sm sm:text-base transition flex items-center gap-2"
+                      >
+                        <span>📋</span>
+                        <span>แบบสำรวจ (Form / Sheet)</span>
+                      </button>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Large Featured 6 Core Pillars */}
+                <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
+                    <div>
+                      <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full">
+                        หัวข้อสำคัญหลักของหน่วยงาน
+                      </span>
+                      <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">
+                        ภารกิจและคลังข้อมูลการศึกษา ทภ.4
+                      </h2>
+                    </div>
+                    <p className="text-sm text-slate-600 font-sarabun">
+                      คลิกเข้าสู่หัวข้อเพื่อดูข้อมูล เปิดลิงก์ที่เกี่ยวข้อง หรือส่งเอกสารตามหัวข้อ
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {state.pillars.map((pillar) => (
+                      <div
+                        key={pillar.id}
+                        className="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-slate-200/80 flex flex-col justify-between transition group"
+                      >
+                        <div>
+                          <div className="relative h-48 overflow-hidden bg-slate-900">
+                            <img
+                              src={pillar.image}
+                              alt={pillar.title}
+                              className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
+                            <div className="absolute top-3 left-3 bg-white/95 text-slate-900 text-xs font-bold px-3 py-1 rounded-full shadow">
+                              {pillar.badge}
+                            </div>
+                            <div className="absolute bottom-3 left-4 right-4 flex items-center gap-2.5 text-white">
+                              <span className="text-2xl bg-slate-950/60 p-2 rounded-xl border border-white/15">
+                                {pillar.icon}
+                              </span>
+                              <h3 className="text-lg sm:text-xl font-bold leading-snug drop-shadow">
+                                {pillar.title}
+                              </h3>
+                            </div>
+                          </div>
+                          <div className="p-5">
+                            <p className="text-slate-600 text-sm font-sarabun leading-relaxed">
+                              {pillar.summary}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="px-5 pb-5 pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100">
+                          <a
+                            href={pillar.linkUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-xs sm:text-sm font-semibold text-emerald-900 hover:text-amber-700 underline underline-offset-4"
+                          >
+                            {pillar.linkLabel} ↗
+                          </a>
+                          <button
+                            onClick={() => {
+                              if (pillar.submissionTopicId) {
+                                setSelectedTopicId(pillar.submissionTopicId);
+                              }
+                              setActiveTab('submit');
+                            }}
+                            style={primaryStyle}
+                            className="px-3.5 py-2 rounded-lg text-white text-xs font-semibold hover:opacity-95 transition"
+                          >
+                            ส่งข้อมูลหัวข้อนี้
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                {/* Quick Highlight Strip: Cadet List & Survey Links */}
+                <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-14">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div className="bg-gradient-to-br from-emerald-950 to-slate-900 text-white rounded-2xl p-6 sm:p-7 shadow-lg border border-amber-400/30">
+                      <div className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                        ระบบรับส่งข้อมูล & โฟลเดอร์ปลายทาง
+                      </div>
+                      <h3 className="text-xl sm:text-2xl font-bold mt-1">
+                        ส่งรายชื่อผู้ประสงค์เข้าเรียนชั้นนายร้อย & ติดตามเอกสาร
+                      </h3>
+                      <p className="text-slate-200 text-sm font-sarabun mt-2 leading-relaxed">
+                        กรอก <span className="text-amber-300 font-semibold">ยศ ชื่อ สกุล เบอร์โทรศัพท์</span> เลือกหัวข้อที่ต้องการ และแนบไฟล์ที่เกี่ยวข้อง ระบบแสดงโฟลเดอร์ปลายทางและออกรหัสติดตามสถานะให้ทันที
+                      </p>
+                      <div className="mt-5 flex flex-wrap gap-3">
+                        <button
+                          onClick={() => {
+                            setSelectedTopicId('topic-cadet');
+                            setActiveTab('submit');
+                          }}
+                          style={accentBgStyle}
+                          className="px-4 py-2.5 rounded-xl text-slate-950 font-bold text-sm hover:brightness-105 transition"
+                        >
+                          กรอกข้อมูลส่งรายชื่อนายร้อย
+                        </button>
+                        <button
+                          onClick={() => setActiveTab('track')}
+                          className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/20 transition"
+                        >
+                          ค้นหาและติดตามเอกสาร
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="bg-white rounded-2xl p-6 sm:p-7 shadow-lg border border-amber-400/40">
+                      <div className="text-xs font-bold uppercase tracking-wider text-amber-700">
+                        ศูนย์รวมลิงก์แบบสำรวจ & ชีตข้อมูล
+                      </div>
+                      <h3 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+                        Google Form และ Google Sheet สำหรับหน่วย
+                      </h3>
+                      <p className="text-slate-600 text-sm font-sarabun mt-2 leading-relaxed">
+                        รวบรวมลิงก์แบบสำรวจความต้องการศึกษาต่อ แบบประเมิน และชีตติดตามข้อมูล แอดมินสามารถเพิ่มหรือแก้ไขลิงก์ได้ตลอดเวลา
+                      </p>
+                      <div className="mt-4 space-y-2">
+                        {state.surveys.filter((s) => s.active).slice(0, 2).map((srv) => (
+                          <a
+                            key={srv.id}
+                            href={srv.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="flex items-center justify-between p-3 rounded-xl bg-amber-50/80 hover:bg-amber-100/80 border border-amber-200 transition"
+                          >
+                            <div className="pr-2">
+                              <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-900 mr-2">
+                                {srv.type}
+                              </span>
+                              <span className="text-xs sm:text-sm font-semibold text-slate-900">
+                                {srv.title}
+                              </span>
+                            </div>
+                            <span className="text-emerald-900 font-bold text-sm shrink-0">เปิดลิงก์ ↗</span>
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            )}
+
+            {/* PILLARS DEDICATED TAB */}
+            {activeTab === 'pillars' && (
+              <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+                <div className="mb-8">
+                  <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">
+                    หัวข้อสำคัญ 6 ด้าน — ส่วนงานการศึกษา กองทัพภาคที่ 4
+                  </h1>
+                  <p className="text-slate-600 text-sm sm:text-base font-sarabun mt-1">
+                    เข้าถึงข้อมูล หลักสูตร คลังความรู้ คลังข้อสอบ แบบฟอร์ม และส่งข้อมูลตามหัวข้อได้ในที่เดียว
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {state.pillars.map((pillar, idx) => (
+                    <div
+                      key={pillar.id}
+                      className="bg-white rounded-2xl shadow border border-slate-200 overflow-hidden flex flex-col sm:flex-row"
+                    >
+                      <img
+                        src={pillar.image}
+                        alt={pillar.title}
+                        className="w-full sm:w-48 h-48 sm:h-auto object-cover shrink-0"
+                      />
+                      <div className="p-5 flex flex-col justify-between flex-1">
+                        <div>
+                          <div className="text-xs font-bold text-emerald-800">
+                            หัวข้อที่ {idx + 1} • {pillar.badge}
+                          </div>
+                          <h2 className="text-xl font-bold text-slate-900 mt-1">
+                            {pillar.icon} {pillar.title}
+                          </h2>
+                          <p className="text-slate-600 text-sm font-sarabun mt-2 leading-relaxed">
+                            {pillar.summary}
+                          </p>
+                        </div>
+                        <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap gap-2">
+                          <a
+                            href={pillar.linkUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-semibold transition"
+                          >
+                            {pillar.linkLabel} ↗
+                          </a>
+                          <button
+                            onClick={() => {
+                              if (pillar.submissionTopicId) setSelectedTopicId(pillar.submissionTopicId);
+                              setActiveTab('submit');
+                            }}
+                            style={primaryStyle}
+                            className="px-3.5 py-2 rounded-lg text-white text-xs font-semibold hover:opacity-95 transition"
+                          >
+                            ส่งข้อมูลหัวข้อนี้
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* SUBMIT & UPLOAD TAB */}
+            {activeTab === 'submit' && (
+              <section className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
+                <div className="mb-6">
+                  <span className="text-xs font-bold uppercase tracking-wider text-emerald-900 bg-emerald-100 px-3 py-1 rounded-full">
+                    ระบบรับส่งข้อมูล & อัปโหลดไฟล์
+                  </span>
+                  <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">
+                    ส่งข้อมูลตามหัวข้อและติดตามเอกสารราชการ
+                  </h1>
+                  <p className="text-slate-600 text-sm sm:text-base font-sarabun mt-1">
+                    เลือกหัวข้อที่ต้องการ เช่น <strong>ส่งรายชื่อผู้ประสงค์เข้าเรียนชั้นนายร้อย</strong> กรอก <strong>ยศ ชื่อ สกุล เบอร์โทร</strong> และแนบไฟล์ที่เกี่ยวข้อง
+                  </p>
+                </div>
+
+                {lastReceipt && (
+                  <div className="mb-6 bg-emerald-950 text-white rounded-2xl p-5 border border-amber-400/50 shadow-lg">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="font-bold text-amber-300 text-base">
+                        ✅ บันทึกข้อมูลสำเร็จ — รหัสติดตาม: {lastReceipt.id}
+                      </div>
+                      <button
+                        onClick={() => setActiveTab('track')}
+                        className="px-3.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-bold text-xs"
+                      >
+                        ไปหน้าติดตามเอกสาร →
+                      </button>
+                    </div>
+                    <div className="text-xs sm:text-sm font-sarabun text-slate-200 mt-2 space-y-1">
+                      <div>หัวข้อ: <strong>{lastReceipt.topicName}</strong></div>
+                      <div>ผู้ส่ง: <strong>{lastReceipt.rank} {lastReceipt.firstName} {lastReceipt.lastName}</strong> ({lastReceipt.unit}) • โทร: <strong>{lastReceipt.phone}</strong></div>
+                      <div>ไฟล์แนบ: <strong>{lastReceipt.fileName}</strong></div>
+                      <div>
+                        {lastReceipt.destFolderName}{' '}
+                        {lastReceipt.destFolderUrl && (
+                          <a href={lastReceipt.destFolderUrl} target="_blank" rel="noreferrer" className="text-amber-300 underline ml-1">
+                            เปิดโฟลเดอร์ปลายทาง ↗
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <form onSubmit={handleSubmitDoc} className="bg-white rounded-2xl shadow-md border border-slate-200 p-6 sm:p-8 space-y-5">
+                  {formError && (
+                    <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
+                      ⚠️ {formError}
+                    </div>
+                  )}
+
+                  {/* Topic Selector */}
+                  <div>
+                    <label className="block text-sm font-bold text-slate-900 mb-2">
+                      1. เลือกหัวข้อการส่งข้อมูล / ติดตามเอกสาร *
+                    </label>
+                    <select
+                      value={currentTopic ? currentTopic.id : ''}
+                      onChange={(e) => setSelectedTopicId(e.target.value)}
+                      className="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm sm:text-base font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-800"
+                    >
+                      {activeTopics.map((topic) => (
+                        <option key={topic.id} value={topic.id}>
+                          {topic.name}
+                        </option>
+                      ))}
+                    </select>
+
+                    {currentTopic && (
+                      <div className="mt-3 p-4 rounded-xl bg-amber-50 border border-amber-300/70 text-xs sm:text-sm font-sarabun">
+                        <div className="font-bold text-slate-900">{currentTopic.description}</div>
+                        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-emerald-950 font-semibold">
+                          <span>📁 {currentTopic.destFolderName}</span>
+                          {currentTopic.destFolderUrl && (
+                            <a
+                              href={currentTopic.destFolderUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="px-3 py-1 rounded-lg bg-emerald-900 text-white text-xs hover:bg-emerald-800 transition"
+                            >
+                              เปิดลิงก์โฟลเดอร์ปลายทาง ↗
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Rank, First Name, Last Name */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                      <label className="block text-sm font-bold text-slate-800 mb-1.5">
+                        2. ยศ *
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="เช่น ร.ต., จ.ส.อ., ส.อ., พลฯ"
+                        value={rank}
+                        onChange={(e) => setRank(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-800"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-slate-800 mb-1.5">
+                        3. ชื่อ *
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="กรอกชื่อจริง"
+                        value={firstName}
+                        onChange={(e) => setFirstName(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-800"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-slate-800 mb-1.5">
+                        4. นามสกุล *
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="กรอกนามสกุล"
+                        value={lastName}
+                        onChange={(e) => setLastName(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-800"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Phone & Unit */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-bold text-slate-800 mb-1.5">
+                        5. เบอร์โทรศัพท์ติดต่อ *
+                      </label>
+                      <input
+                        type="tel"
+                        placeholder="เช่น 08x-xxx-xxxx"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-800"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-slate-800 mb-1.5">
+                        หน่วย / สังกัด
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="เช่น มทบ.41, พล.ร.5, ร.15 พัน.1"
+                        value={unit}
+                        onChange={(e) => setUnit(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-800"
+                      />
+                    </div>
+                  </div>
+
+                  {/* File Upload */}
+                  <div>
+                    <label className="block text-sm font-bold text-slate-800 mb-1.5">
+                      6. อัปโหลดไฟล์ที่เกี่ยวข้อง (PDF / Word / Excel / รูปภาพ)
+                    </label>
+                    <div className="border-2 border-dashed border-slate-300 hover:border-emerald-700 rounded-xl p-5 text-center bg-slate-50/70 transition">
+                      <input
+                        type="file"
+                        onChange={handleFileChange}
+                        className="block w-full text-xs sm:text-sm text-slate-700 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-900 file:text-white hover:file:bg-emerald-800 cursor-pointer"
+                      />
+                      {fileName && (
+                        <div className="mt-2 text-xs sm:text-sm font-semibold text-emerald-900">
+                          📎 ไฟล์ที่เลือก: {fileName}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Note */}
+                  <div>
+                    <label className="block text-sm font-bold text-slate-800 mb-1.5">
+                      รายละเอียดเพิ่มเติม / หมายเหตุ
+                    </label>
+                    <textarea
+                      rows="3"
+                      placeholder="ระบุรายละเอียดเพิ่มเติม เช่น จำนวนผู้สมัคร หรือเรื่องที่ต้องการติดตาม..."
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                      className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-sarabun focus:outline-none focus:ring-2 focus:ring-emerald-800"
+                    />
+                  </div>
+
+                  <div className="pt-2 flex flex-wrap items-center justify-end gap-3">
+                    <button
+                      type="submit"
+                      style={primaryStyle}
+                      className="px-6 py-3 rounded-xl text-white font-bold text-sm sm:text-base shadow-md hover:opacity-95 transition"
+                    >
+                      ยืนยันส่งข้อมูลและรับรหัสติดตาม
+                    </button>
+                  </div>
+                </form>
+              </section>
+            )}
+
+            {/* TRACK DOCUMENT TAB */}
+            {activeTab === 'track' && (
+              <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+                <div className="mb-6">
+                  <span className="text-xs font-bold uppercase tracking-wider text-amber-900 bg-amber-100 px-3 py-1 rounded-full">
+                    ระบบตรวจสอบสถานะเอกสาร
+                  </span>
+                  <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">
+                    ติดตามเอกสารและรายการส่งข้อมูล
+                  </h1>
+                  <p className="text-slate-600 text-sm sm:text-base font-sarabun mt-1">
+                    ค้นหาด้วย <strong>ยศ ชื่อ นามสกุล</strong>, <strong>เบอร์โทรศัพท์</strong>, <strong>รหัสติดตาม</strong> หรือ <strong>สังกัด</strong>
+                  </p>
+                </div>
+
+                <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 mb-6">
+                  <input
+                    type="text"
+                    placeholder="พิมพ์ชื่อ-นามสกุล เบอร์โทร รหัสติดตาม (เช่น RTA4-2569-1001) หรือหน่วย..."
+                    value={trackQuery}
+                    onChange={(e) => setTrackQuery(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-emerald-800"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                  <div className="lg:col-span-7 space-y-3">
+                    {filteredSubmissions.length === 0 ? (
+                      <div className="bg-white rounded-2xl p-8 text-center text-slate-500 border border-slate-200">
+                        ไม่พบรายการที่ตรงกับคำค้นหา
+                      </div>
+                    ) : (
+                      filteredSubmissions.map((item) => {
+                        const isSelected = selectedTrackItem && selectedTrackItem.id === item.id;
+                        const statusBadge =
+                          item.status === 'อนุมัติ / ครบถ้วน'
+                            ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                            : item.status === 'กำลังตรวจสอบ'
+                            ? 'bg-amber-100 text-amber-900 border-amber-300'
+                            : 'bg-sky-100 text-sky-900 border-sky-300';
+
+                        return (
+                          <div
+                            key={item.id}
+                            onClick={() => setSelectedTrackItem(item)}
+                            className={`bg-white rounded-2xl p-4 sm:p-5 border cursor-pointer transition ${
+                              isSelected
+                                ? 'border-emerald-800 ring-2 ring-emerald-800/20 shadow-md'
+                                : 'border-slate-200 hover:border-slate-300 shadow-sm'
+                            }`}
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-xs font-bold text-slate-500">{item.id} • {item.createdAt}</span>
+                              <span className={`text-xs font-bold px-3 py-1 rounded-full border ${statusBadge}`}>
+                                {item.status}
+                              </span>
+                            </div>
+                            <div className="text-base sm:text-lg font-bold text-slate-900 mt-1">
+                              {item.topicName}
+                            </div>
+                            <div className="text-xs sm:text-sm font-sarabun text-slate-700 mt-1">
+                              ผู้ส่ง: <strong>{item.rank} {item.firstName} {item.lastName}</strong> ({item.unit}) • โทร: <strong>{item.phone}</strong>
+                            </div>
+                            <div className="text-xs text-slate-500 font-sarabun mt-1">
+                              📎 ไฟล์: {item.fileName}
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+
+                  <div className="lg:col-span-5">
+                    {selectedTrackItem ? (
+                      <div className="bg-white rounded-2xl shadow-md border border-slate-200 p-6 sticky top-20">
+                        <div className="text-xs font-bold text-emerald-900 uppercase">รายละเอียดรายการ</div>
+                        <h2 className="text-xl font-bold text-slate-900 mt-1">{selectedTrackItem.id}</h2>
+                        <div className="text-sm font-semibold text-slate-800 mt-1">{selectedTrackItem.topicName}</div>
+
+                        <div className="mt-4 space-y-2 text-xs sm:text-sm font-sarabun border-t border-slate-100 pt-4">
+                          <div><strong>ยศ ชื่อ สกุล:</strong> {selectedTrackItem.rank} {selectedTrackItem.firstName} {selectedTrackItem.lastName}</div>
+                          <div><strong>หน่วย/สังกัด:</strong> {selectedTrackItem.unit}</div>
+                          <div><strong>เบอร์โทรศัพท์:</strong> {selectedTrackItem.phone}</div>
+                          <div><strong>ไฟล์แนบ:</strong> {selectedTrackItem.fileName}</div>
+                          <div><strong>โฟลเดอร์ปลายทาง:</strong> {selectedTrackItem.destFolderName}</div>
+                          {selectedTrackItem.destFolderUrl && (
+                            <div>
+                              <a
+                                href={selectedTrackItem.destFolderUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-block mt-1 px-3 py-1.5 rounded-lg bg-emerald-900 text-white text-xs font-semibold"
+                              >
+                                เปิดโฟลเดอร์ปลายทาง ↗
+                              </a>
+                            </div>
+                          )}
+                          {selectedTrackItem.note && (
+                            <div><strong>หมายเหตุผู้ส่ง:</strong> {selectedTrackItem.note}</div>
+                          )}
+                        </div>
+
+                        <div className="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                          <div className="text-xs font-bold text-slate-900">สถานะปัจจุบัน: {selectedTrackItem.status}</div>
+                          <p className="text-xs sm:text-sm font-sarabun text-slate-600 mt-1">
+                            {selectedTrackItem.adminNote || 'อยู่ระหว่างการดำเนินการของเจ้าหน้าที่'}
+                          </p>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="bg-white rounded-2xl p-6 border border-slate-200 text-sm text-slate-500 text-center">
+                        เลือกรายการทางซ้ายเพื่อดูรายละเอียด
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {/* SURVEYS TAB (GOOGLE FORM / GOOGLE SHEET) */}
+            {activeTab === 'surveys' && (
+              <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+                <div className="mb-8">
+                  <span className="text-xs font-bold uppercase tracking-wider text-emerald-900 bg-emerald-100 px-3 py-1 rounded-full">
+                    Google Form & Google Sheet
+                  </span>
+                  <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">
+                    ศูนย์รวมลิงก์แบบสำรวจและชีตข้อมูลการศึกษา
+                  </h1>
+                  <p className="text-slate-600 text-sm sm:text-base font-sarabun mt-1">
+                    คลิกเปิดลิงก์แบบสำรวจหรือชีตข้อมูลที่กำหนด ผู้ดูแลระบบสามารถเพิ่มหรือแก้ไขลิงก์ได้ในแดชบอร์ดแอดมิน
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {state.surveys.filter((s) => s.active).map((srv) => (
+                    <div
+                      key={srv.id}
+                      className="bg-white rounded-2xl p-6 shadow-md border border-slate-200 flex flex-col justify-between"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+                            {srv.type}
+                          </span>
+                          <span className="text-xs text-slate-500">{srv.deadline}</span>
+                        </div>
+                        <h2 className="text-lg font-bold text-slate-900 mt-3 leading-snug">
+                          {srv.title}
+                        </h2>
+                        <p className="text-sm text-slate-600 font-sarabun mt-2 leading-relaxed">
+                          {srv.description}
+                        </p>
+                      </div>
+
+                      <div className="mt-5 pt-4 border-t border-slate-100">
+                        <a
+                          href={srv.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          style={primaryStyle}
+                          className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-white font-semibold text-sm hover:opacity-95 transition"
+                        >
+                          <span>เปิด {srv.type}</span>
+                          <span>↗</span>
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* ADMIN DASHBOARD TAB */}
+            {activeTab === 'admin' && isAdmin && (
+              <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+                <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+                  <div>
+                    <span className="text-xs font-bold uppercase tracking-wider text-amber-900 bg-amber-200 px-3 py-1 rounded-full">
+                      โหมดผู้ดูแลระบบ (รหัสแอดมินยืนยันแล้ว)
+                    </span>
+                    <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">
+                      แดชบอร์ดจัดการเว็บไซต์ส่วนงานการศึกษา ทภ.4
+                    </h1>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      onClick={resetAllDefaults}
+                      className="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-semibold transition"
+                    >
+                      คืนค่าเริ่มต้น
+                    </button>
+                    <button
+                      onClick={() => {
+                        setIsAdmin(false);
+                        setActiveTab('home');
+                        notify('ออกจากระบบโหมดแอดมินแล้ว');
+                      }}
+                      className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-semibold transition"
+                    >
+                      ออกจากระบบแอดมิน
+                    </button>
+                  </div>
+                </div>
+
+                {/* Admin Sub-tabs */}
+                <div className="flex flex-wrap gap-2 mb-6 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
+                  {[
+                    { id: 'submissions', label: `📄 รายการส่งเอกสาร (${state.submissions.length})` },
+                    { id: 'design', label: '🎨 แก้ไขหัวข้อ ขนาด สี ไอคอน & ภาพ' },
+                    { id: 'folders', label: '📁 โฟลเดอร์ปลายทางอัปโหลด' },
+                    { id: 'surveys', label: '📋 ลิงก์แบบสำรวจ Form/Sheet' },
+                    { id: 'chats', label: `💬 แชทผู้ใช้งาน (${state.chats.length})` }
+                  ].map((t) => (
+                    <button
+                      key={t.id}
+                      onClick={() => setAdminTab(t.id)}
+                      className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${
+                        adminTab === t.id
+                          ? 'bg-emerald-950 text-amber-300 shadow'
+                          : 'text-slate-700 hover:bg-slate-100'
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* 1. Admin Submissions */}
+                {adminTab === 'submissions' && (
+                  <div className="space-y-4">
+                    {state.submissions.map((sub) => (
+                      <div key={sub.id} className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                          <div>
+                            <span className="font-bold text-emerald-950">{sub.id}</span>
+                            <span className="text-xs text-slate-500 ml-2">• {sub.createdAt}</span>
+                            <div className="text-base font-bold text-slate-900 mt-0.5">{sub.topicName}</div>
+                          </div>
+                          <select
+                            value={sub.status}
+                            onChange={(e) => updateSubmissionStatus(sub.id, e.target.value)}
+                            className="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50"
+                          >
+                            <option value="รับเรื่องแล้ว">รับเรื่องแล้ว</option>
+                            <option value="กำลังตรวจสอบ">กำลังตรวจสอบ</option>
+                            <option value="อนุมัติ / ครบถ้วน">อนุมัติ / ครบถ้วน</option>
+                            <option value="ขอข้อมูลเพิ่มเติม">ขอข้อมูลเพิ่มเติม</option>
+                          </select>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3 text-xs sm:text-sm font-sarabun">
+                          <div>
+                            <div><strong>ผู้ส่ง:</strong> {sub.rank} {sub.firstName} {sub.lastName} ({sub.unit})</div>
+                            <div><strong>เบอร์โทร:</strong> {sub.phone}</div>
+                            <div><strong>ไฟล์แนบ:</strong> {sub.fileName}</div>
+                            <div><strong>โฟลเดอร์ปลายทาง:</strong> {sub.destFolderName}</div>
+                          </div>
+                          <div>
+                            <label className="block font-bold text-slate-800 mb-1">หมายเหตุจากแอดมิน:</label>
+                            <input
+                              type="text"
+                              value={sub.adminNote || ''}
+                              onChange={(e) => updateSubmissionStatus(sub.id, sub.status, e.target.value)}
+                              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* 2. Admin Design & Headings */}
+                {adminTab === 'design' && (
+                  <div className="space-y-6">
+                    <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                      <h2 className="text-lg font-bold text-slate-900">ตั้งค่าหัวข้อหลัก สี ไอคอน ขนาดตัวอักษร และภาพแบนเนอร์</h2>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">ชื่อหน่วยงานบนแถบด้านบน</label>
+                          <input
+                            type="text"
+                            value={state.branding.siteName}
+                            onChange={(e) =>
+                              setState((p) => ({ ...p, branding: { ...p.branding, siteName: e.target.value } }))
+                            }
+                            className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">หัวข้อใหญ่หน้าแบนเนอร์</label>
+                          <input
+                            type="text"
+                            value={state.branding.heroTitle}
+                            onChange={(e) =>
+                              setState((p) => ({ ...p, branding: { ...p.branding, heroTitle: e.target.value } }))
+                            }
+                            className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">คำขวัญ / ข้อความเน้น</label>
+                          <input
+                            type="text"
+                            value={state.branding.heroQuote}
+                            onChange={(e) =>
+                              setState((p) => ({ ...p, branding: { ...p.branding, heroQuote: e.target.value } }))
+                            }
+                            className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">ลิงก์รูปภาพแบนเนอร์</label>
+                          <input
+                            type="text"
+                            value={state.branding.heroImage}
+                            onChange={(e) =>
+                              setState((p) => ({ ...p, branding: { ...p.branding, heroImage: e.target.value } }))
+                            }
+                            className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">สีหลัก (Primary Color)</label>
+                          <input
+                            type="color"
+                            value={state.branding.primaryColor}
+                            onChange={(e) =>
+                              setState((p) => ({ ...p, branding: { ...p.branding, primaryColor: e.target.value } }))
+                            }
+                            className="h-10 w-full rounded-lg cursor-pointer"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">สีเน้นทอง (Accent Color)</label>
+                          <input
+                            type="color"
+                            value={state.branding.accentColor}
+                            onChange={(e) =>
+                              setState((p) => ({ ...p, branding: { ...p.branding, accentColor: e.target.value } }))
+                            }
+                            className="h-10 w-full rounded-lg cursor-pointer"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">
+                            ขนาดตัวอักษรทั้งเว็บ ({Math.round((state.branding.fontScale || 1) * 100)}%)
+                          </label>
+                          <input
+                            type="range"
+                            min="0.9"
+                            max="1.25"
+                            step="0.05"
+                            value={state.branding.fontScale || 1}
+                            onChange={(e) =>
+                              setState((p) => ({
+                                ...p,
+                                branding: { ...p.branding, fontScale: parseFloat(e.target.value) }
+                              }))
+                            }
+                            className="w-full mt-2"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                      <h2 className="text-lg font-bold text-slate-900">แก้ไขการ์ดหัวข้อหลัก 6 ด้าน (ชื่อหัวข้อ ไอคอน ภาพ และลิงก์)</h2>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {state.pillars.map((pillar) => (
+                          <div key={pillar.id} className="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2.5">
+                            <div className="flex gap-2">
+                              <input
+                                type="text"
+                                value={pillar.icon}
+                                onChange={(e) => updatePillar(pillar.id, 'icon', e.target.value)}
+                                className="w-16 rounded-lg border border-slate-300 px-2 py-1.5 text-center text-lg bg-white"
+                                title="ไอคอน"
+                              />
+                              <input
+                                type="text"
+                                value={pillar.title}
+                                onChange={(e) => updatePillar(pillar.id, 'title', e.target.value)}
+                                className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-bold bg-white"
+                              />
+                            </div>
+                            <input
+                              type="text"
+                              value={pillar.linkUrl}
+                              onChange={(e) => updatePillar(pillar.id, 'linkUrl', e.target.value)}
+                              placeholder="ลิงก์ปลายทางของหัวข้อ"
+                              className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white"
+                            />
+                            <input
+                              type="text"
+                              value={pillar.image}
+                              onChange={(e) => updatePillar(pillar.id, 'image', e.target.value)}
+                              placeholder="ลิงก์ภาพประกอบหัวข้อ"
+                              className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* 3. Admin Destination Folders */}
+                {adminTab === 'folders' && (
+                  <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h2 className="text-lg font-bold text-slate-900">กำหนดหัวข้อรับส่งข้อมูลและลิงก์โฟลเดอร์ปลายทาง</h2>
+                        <p className="text-xs sm:text-sm text-slate-600 font-sarabun">
+                          ระบุชื่อโฟลเดอร์ปลายทางและลิงก์ Google Drive ของแต่ละหัวข้อ เพื่อให้แสดงให้ผู้ใช้เห็นและกดเปิดได้ทันที
+                        </p>
+                      </div>
+                      <button
+                        onClick={addNewTopic}
+                        style={primaryStyle}
+                        className="px-4 py-2 rounded-xl text-white text-xs sm:text-sm font-bold"
+                      >
+                        + เพิ่มหัวข้อและโฟลเดอร์
+                      </button>
+                    </div>
+
+                    <div className="space-y-4">
+                      {state.submissionTopics.map((topic) => (
+                        <div key={topic.id} className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div>
+                              <label className="block text-xs font-bold text-slate-700 mb-1">ชื่อหัวข้อการส่งข้อมูล</label>
+                              <input
+                                type="text"
+                                value={topic.name}
+                                onChange={(e) => updateTopicFolder(topic.id, 'name', e.target.value)}
+                                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold bg-white"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-bold text-slate-700 mb-1">ชื่อโฟลเดอร์ปลายทาง</label>
+                              <input
+                                type="text"
+                                value={topic.destFolderName}
+                                onChange={(e) => updateTopicFolder(topic.id, 'destFolderName', e.target.value)}
+                                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+                              />
+                            </div>
+                          </div>
+                          <div>
+                            <label className="block text-xs font-bold text-slate-700 mb-1">ลิงก์โฟลเดอร์ปลายทาง (Google Drive URL)</label>
+                            <input
+                              type="text"
+                              value={topic.destFolderUrl}
+                              onChange={(e) => updateTopicFolder(topic.id, 'destFolderUrl', e.target.value)}
+                              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* 4. Admin Surveys (Google Form / Google Sheet) */}
+                {adminTab === 'surveys' && (
+                  <div className="space-y-6">
+                    <form onSubmit={handleAddSurvey} className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                      <h2 className="text-lg font-bold text-slate-900">เพิ่มลิงก์แบบสำรวจ (Google Form หรือ Google Sheet)</h2>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div className="md:col-span-2">
+                          <label className="block text-xs font-bold text-slate-700 mb-1">ชื่อแบบสำรวจ / ชีตข้อมูล *</label>
+                          <input
+                            type="text"
+                            placeholder="เช่น แบบสำรวจผู้ประสงค์เข้าศึกษาต่อชั้นนายสิบ/นายร้อย"
+                            value={newSurveyTitle}
+                            onChange={(e) => setNewSurveyTitle(e.target.value)}
+                            className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">ประเภทลิงก์</label>
+                          <select
+                            value={newSurveyType}
+                            onChange={(e) => setNewSurveyType(e.target.value)}
+                            className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-slate-50 font-semibold"
+                          >
+                            <option value="Google Form">Google Form</option>
+                            <option value="Google Sheet">Google Sheet</option>
+                            <option value="ลิงก์แบบสำรวจ">ลิงก์แบบสำรวจ</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">ลิงก์ URL *</label>
+                          <input
+                            type="text"
+                            placeholder="https://docs.google.com/forms/... หรือ https://docs.google.com/spreadsheets/..."
+                            value={newSurveyUrl}
+                            onChange={(e) => setNewSurveyUrl(e.target.value)}
+                            className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">กำหนดเวลา / สถานะ</label>
+                          <input
+                            type="text"
+                            value={newSurveyDeadline}
+                            onChange={(e) => setNewSurveyDeadline(e.target.value)}
+                            className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">คำอธิบายสั้นๆ</label>
+                        <input
+                          type="text"
+                          placeholder="รายละเอียดการกรอกข้อมูล..."
+                          value={newSurveyDesc}
+                          onChange={(e) => setNewSurveyDesc(e.target.value)}
+                          className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        style={primaryStyle}
+                        className="px-5 py-2.5 rounded-xl text-white text-sm font-bold"
+                      >
+                        + บันทึกลิงก์แบบสำรวจ
+                      </button>
+                    </form>
+
+                    <div className="space-y-3">
+                      {state.surveys.map((srv) => (
+                        <div key={srv.id} className="bg-white rounded-xl p-4 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                          <div>
+                            <span className="text-xs font-bold px-2.5 py-0.5 rounded bg-amber-100 text-amber-900 mr-2">
+                              {srv.type}
+                            </span>
+                            <span className="font-bold text-slate-900">{srv.title}</span>
+                            <div className="text-xs text-slate-500 mt-1 break-all">{srv.url}</div>
+                          </div>
+                          <button
+                            onClick={() => deleteSurvey(srv.id)}
+                            className="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold"
+                          >
+                            ลบ
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* 5. Admin Chats */}
+                {adminTab === 'chats' && (
+                  <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                    <h2 className="text-lg font-bold text-slate-900">กล่องข้อความแชทจากผู้ใช้งาน</h2>
+                    <div className="max-h-96 overflow-y-auto space-y-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                      {state.chats.map((msg) => (
+                        <div
+                          key={msg.id}
+                          className={`p-3 rounded-xl max-w-xl text-xs sm:text-sm font-sarabun ${
+                            msg.sender === 'admin'
+                              ? 'ml-auto bg-emerald-900 text-white'
+                              : 'bg-white border border-slate-200 text-slate-900'
+                          }`}
+                        >
+                          <div className="font-bold text-[11px] opacity-80 mb-0.5">
+                            {msg.author} • {msg.time}
+                          </div>
+                          <div>{msg.text}</div>
+                        </div>
+                      ))}
+                    </div>
+                    <form onSubmit={handleAdminSendReply} className="flex gap-2">
+                      <input
+                        type="text"
+                        placeholder="พิมพ์ข้อความตอบกลับผู้ใช้งาน..."
+                        value={adminReplyText}
+                        onChange={(e) => setAdminReplyText(e.target.value)}
+                        className="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm"
+                      />
+                      <button
+                        type="submit"
+                        style={primaryStyle}
+                        className="px-5 py-2.5 rounded-xl text-white text-sm font-bold"
+                      >
+                        ส่งข้อความ
+                      </button>
+                    </form>
+                  </div>
+                )}
+              </section>
+            )}
+          </main>
+
+          {/* Footer */}
+          <footer style={primaryStyle} className="text-white border-t border-amber-400/30 mt-12">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 md:grid-cols-3 gap-6 text-xs sm:text-sm font-sarabun">
+              <div>
+                <div className="font-bold text-base text-white">{state.branding.siteName}</div>
+                <p className="text-slate-300 mt-1">{state.branding.contactLocation}</p>
+              </div>
+              <div>
+                <div className="font-bold text-amber-300">ช่องทางติดต่อประสานงาน</div>
+                <p className="text-slate-200 mt-1">โทรศัพท์: {state.branding.contactPhone}</p>
+                <p className="text-slate-200">LINE: {state.branding.contactLine} • อีเมล: {state.branding.contactEmail}</p>
+              </div>
+              <div className="md:text-right flex flex-col md:items-end justify-between">
+                <p className="text-slate-300">พัฒนาเพื่อสนับสนุนภารกิจด้านการศึกษาและการพัฒนาบุคลากร</p>
+                <button
+                  onClick={() => (isAdmin ? setActiveTab('admin') : setLoginModalOpen(true))}
+                  className="mt-2 text-amber-300 hover:underline font-semibold"
+                >
+                  {isAdmin ? 'เปิดแดชบอร์ดแอดมิน' : 'เข้าสู่ระบบผู้ดูแลระบบ'}
+                </button>
+              </div>
+            </div>
+          </footer>
+
+          {/* Floating Chat Widget */}
+          <div className="fixed bottom-5 right-5 z-40">
+            {chatOpen ? (
+              <div className="w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+                <div style={primaryStyle} className="px-4 py-3 text-white flex items-center justify-between">
+                  <div>
+                    <div className="font-bold text-sm">💬 แชทสอบถามการศึกษา ทภ.4</div>
+                    <div className="text-[11px] text-amber-200">สอบถามข้อมูล / ติดตามงาน / แบบสำรวจ</div>
+                  </div>
+                  <button
+                    onClick={() => setChatOpen(false)}
+                    className="text-white/80 hover:text-white text-lg font-bold px-2"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <div className="px-3 py-2 bg-slate-100 border-b border-slate-200">
+                  <input
+                    type="text"
+                    placeholder="ชื่อหรือยศของท่าน (ไม่บังคับ)"
+                    value={chatSenderName}
+                    onChange={(e) => setChatSenderName(e.target.value)}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs"
+                  />
+                </div>
+
+                <div className="h-64 overflow-y-auto p-3 space-y-2.5 bg-slate-50 font-sarabun text-xs sm:text-sm">
+                  {state.chats.map((msg) => (
+                    <div
+                      key={msg.id}
+                      className={`p-2.5 rounded-xl max-w-[85%] ${
+                        msg.sender === 'user'
+                          ? 'ml-auto bg-emerald-900 text-white'
+                          : 'bg-white border border-slate-200 text-slate-900'
+                      }`}
+                    >
+                      <div className="text-[10px] opacity-75 font-bold mb-0.5">
+                        {msg.author} • {msg.time}
+                      </div>
+                      <div>{msg.text}</div>
+                    </div>
+                  ))}
+                </div>
+
+                <form onSubmit={handleSendChat} className="p-2.5 bg-white border-t border-slate-200 flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="พิมพ์ข้อความสอบถาม..."
+                    value={chatInput}
+                    onChange={(e) => setChatInput(e.target.value)}
+                    className="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-800"
+                  />
+                  <button
+                    type="submit"
+                    style={primaryStyle}
+                    className="px-3.5 py-2 rounded-xl text-white text-xs font-bold"
+                  >
+                    ส่ง
+                  </button>
+                </form>
+              </div>
+            ) : (
+              <button
+                onClick={() => setChatOpen(true)}
+                style={primaryStyle}
+                className="px-4 py-3 rounded-full text-white font-bold text-sm shadow-xl border border-amber-400/50 hover:scale-105 transition flex items-center gap-2"
+              >
+                <span>💬</span>
+                <span>แชทสอบถาม</span>
+              </button>
+            )}
+          </div>
+
+          {/* Admin Login Modal */}
+          {loginModalOpen && (
+            <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+                <div className="flex items-center justify-between mb-3">
+                  <h2 className="text-lg font-bold text-slate-900">🔐 เข้าสู่ระบบผู้ดูแลระบบ (แอดมิน)</h2>
+                  <button
+                    onClick={() => {
+                      setLoginModalOpen(false);
+                      setLoginError('');
+                    }}
+                    className="text-slate-500 hover:text-slate-800 font-bold"
+                  >
+                    ✕
+                  </button>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-600 font-sarabun mb-4">
+                  กรอกรหัสผ่านแอดมินเพื่อแก้ไขหัวข้อ ขนาด สี ไอคอน ลิงก์โฟลเดอร์ปลายทาง และลิงก์แบบสำรวจ
+                </p>
+
+                <form onSubmit={handleAdminLogin} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-800 mb-1">รหัสผ่านแอดมิน</label>
+                    <input
+                      type="password"
+                      placeholder="กรอกรหัสแอดมิน"
+                      value={passcodeInput}
+                      onChange={(e) => setPasscodeInput(e.target.value)}
+                      className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-800"
+                      autoFocus
+                    />
+                  </div>
+                  {loginError && (
+                    <div className="text-xs font-semibold text-red-600">{loginError}</div>
+                  )}
+                  <div className="flex justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setLoginModalOpen(false)}
+                      className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold"
+                    >
+                      ยกเลิก
+                    </button>
+                    <button
+                      type="submit"
+                      style={primaryStyle}
+                      className="px-5 py-2 rounded-xl text-white text-xs sm:text-sm font-bold"
+                    >
+                      ยืนยันเข้าสู่ระบบ
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
